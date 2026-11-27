@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fasters 35 års fødselsdag</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: one white card with two pages (Kortet / Spil) switched by tabs; the Spil page is a menu of four games, each opening on its own page. One deliberate look (Dannebrog red on snow white), same in both host themes. */
+:root{
+  --red:#C8102E; --red-deep:#8E0B20; --snow:#FFFFFF; --ground:#FBEFF0; --line:#E6C9CE;
+  --ink:#2A1418; --muted:#7A5A60; --cake:#F6D8A8; --cream:#FFF8EC; --berry:#D7264A; --flame:#FFB627; --good:#1E8A4C;
+  --display:"Lilita One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+html,body{background:var(--ground);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px;overflow-x:hidden}
+.garland{display:block;width:100%;height:70px;margin-bottom:8px}
+.tabs{max-width:640px;margin:0 auto 14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tabs button{padding:10px 18px}
+
+@keyframes shake{20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+
+/* Catch game */
+.field{width:100%;height:340px;max-width:100%;border-radius:16px;background:linear-gradient(#FFF6F7,#FBE3E7);box-shadow:inset 0 0 0 2px var(--line);display:block;touch-action:none;cursor:none}
+
+/* Word game */
+.slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:52px}
+.slot{width:40px;height:48px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;font-family:var(--display);font-size:1.5rem;color:var(--red)}
+.slot.full{border-style:solid;border-color:var(--red)}
+.letters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lt{width:46px;height:52px;padding:0;border-radius:12px;font-family:var(--display);font-weight:400;font-size:1.5rem}
+.lt:disabled{opacity:.25;cursor:default;transform:none}
+.slots.ok .slot{border-color:var(--good);color:var(--good)}
+.slots.bad{animation:shake .4s}
+.tab{background:var(--snow);color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.tab[aria-current="page"]{background:var(--red);color:var(--snow)}
+.card{max-width:640px;margin:0 auto;background:var(--snow);border-radius:20px;box-shadow:0 14px 40px rgba(142,11,32,.14);
+  padding:32px max(20px,4vw) 36px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:
+  linear-gradient(90deg,var(--red) 0 30%,var(--snow) 30% 38%,var(--red) 38% 100%)}
+.view{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.eyebrow{font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem;color:var(--red);margin-top:6px}
+h1{font-family:var(--display);font-weight:400;color:var(--red);font-size:clamp(2.2rem,8vw,3.6rem);line-height:1.02;margin:0;text-wrap:balance}
+h1 .name{color:var(--ink)}
+h2{font-family:var(--display);font-weight:400;color:var(--red);font-size:clamp(1.8rem,6vw,2.4rem);line-height:1.05;margin:0;text-wrap:balance}
+.cake-wrap{position:relative;width:min(320px,100%)}
+.cake-wrap svg{width:100%;height:auto;display:block}
+.flame{cursor:pointer;transform-origin:center bottom;animation:flicker .35s ease-in-out infinite alternate}
+.flame.out{display:none}
+.smoke{opacity:0}
+.smoke.on{animation:smoke 1.6s ease-out forwards}
+@keyframes flicker{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.08) rotate(2deg)}}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
+.hint{font-size:.92rem;color:var(--muted);margin:0}
+.hurra{font-family:var(--display);font-size:clamp(1.6rem,6vw,2.4rem);color:var(--red);margin:0;letter-spacing:.02em}
+.msg{max-width:52ch;font-size:1.08rem;margin:0}
+.msg p{margin:0 0 .8em}
+.en{font-size:.92rem;color:var(--muted);font-style:italic}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:4px 0}
+.fact{background:var(--ground);border-radius:12px;padding:10px 14px;min-width:120px}
+.fact b{display:block;font-family:var(--display);font-weight:400;font-size:1.5rem;color:var(--red);font-variant-numeric:tabular-nums}
+.fact span{font-size:.8rem;color:var(--muted);letter-spacing:.04em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button{font:800 1rem var(--body);border:0;border-radius:999px;padding:12px 22px;cursor:pointer;background:var(--red);color:var(--snow);transition:transform .15s}
+button.ghost{background:transparent;color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+button:hover{transform:translateY(-2px)}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+.sign{font-family:var(--display);font-size:1.3rem;color:var(--ink);margin:0}
+.lead{margin:0;color:var(--muted);max-width:44ch}
+
+/* Games menu */
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+@media (max-width:480px){.menu{grid-template-columns:1fr}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;border-radius:16px;padding:18px;
+  background:var(--ground);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);min-width:0}
+.tile:hover{box-shadow:inset 0 0 0 2px var(--red)}
+.tile .ico{font-size:2rem;line-height:1}
+.tile b{font-family:var(--display);font-weight:400;font-size:1.35rem;color:var(--red)}
+.tile span{font-weight:400;font-size:.92rem;color:var(--muted)}
+.back{align-self:flex-start;padding:8px 16px;font-size:.92rem}
+
+/* Shared game bits */
+.bar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800;font-variant-numeric:tabular-nums}
+.bar .score{font-family:var(--display);font-weight:400;font-size:1.5rem;color:var(--red)}
+.meter{width:min(320px,100%);height:10px;border-radius:99px;background:var(--ground);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.win{font-family:var(--display);color:var(--red);font-size:1.3rem;margin:0;max-width:30ch}
+
+/* Balloons */
+.sky{position:relative;width:100%;height:320px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(#DCEBFA,#F4F8FD);box-shadow:inset 0 0 0 2px var(--line);touch-action:manipulation}
+.sky .start{position:absolute;inset:0;margin:auto;width:max-content;height:max-content}
+.balloon{position:absolute;bottom:-90px;width:54px;height:80px;padding:0;background:none;border-radius:0;cursor:pointer;color:inherit}
+.balloon:hover{transform:none}
+.balloon svg{width:100%;height:100%;display:block;pointer-events:none}
+.pop{position:absolute;font-family:var(--display);color:var(--red);font-size:1.3rem;pointer-events:none;animation:popup .7s ease-out forwards}
+@keyframes popup{to{transform:translateY(-36px);opacity:0}}
+
+/* Memory */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(420px,100%)}
+.mc{aspect-ratio:1;max-width:100%;padding:0;border-radius:12px;font-size:clamp(1.6rem,8vw,2.4rem);display:grid;place-items:center;
+  background:var(--red);color:var(--ink);position:relative;overflow:hidden}
+.mc:hover{transform:none}
+.mc::before,.mc::after{content:"";position:absolute;background:var(--snow)}
+.mc::before{left:30%;top:0;bottom:0;width:12%}
+.mc::after{top:42%;left:0;right:0;height:14%}
+.mc span{visibility:hidden;position:relative;z-index:1}
+.mc.open,.mc.done{background:var(--ground);box-shadow:inset 0 0 0 2px var(--line)}
+.mc.open::before,.mc.open::after,.mc.done::before,.mc.done::after{display:none}
+.mc.open span,.mc.done span{visibility:visible}
+.mc.done{box-shadow:inset 0 0 0 3px var(--good)}
+
+/* Quiz */
+.quiz{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center}
+.q{font-weight:800;font-size:1.2rem;margin:0;max-width:40ch;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
+.opt{background:var(--ground);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);border-radius:14px;font-weight:700}
+.opt:hover{box-shadow:inset 0 0 0 2px var(--red)}
+.opt.right{background:#E3F4EA;box-shadow:inset 0 0 0 2px var(--good);color:var(--good)}
+.opt.wrong{background:#FBE3E7;box-shadow:inset 0 0 0 2px var(--red);color:var(--red)}
+.opt:disabled{cursor:default;transform:none}
+.qinfo{font-size:.9rem;color:var(--muted);font-weight:800;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+
+/* Candles */
+.candles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(360px,100%)}
+.cd{aspect-ratio:3/4;max-width:100%;padding:0;border-radius:14px;background:var(--ground);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}
+.cd:hover{transform:none}
+.cd svg{width:100%;height:100%;display:block;pointer-events:none}
+.cd .fl{opacity:0;transition:opacity .08s}
+.cd.lit .fl{opacity:1}
+.cd.lit{box-shadow:inset 0 0 0 3px var(--flame)}
+
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){.flame{animation:none}}
+</style>
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<svg class="garland" id="garland" viewBox="0 0 640 70" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+<nav class="tabs" aria-label="Sider">
+  <button class="tab" type="button" data-go="kort">Kortet 🎂</button>
+  <button class="tab" type="button" data-go="spil">Spil 🎮</button>
+</nav>
+
+<main class="card">
+
+  <!-- ============ KORTET ============ -->
+  <section class="view" data-view="kort">
+    <div class="eyebrow">27. november 2026 · 35 år</div>
+    <h1>Tillykke med de 35,<br><span class="name">Faster Sofie</span>!</h1>
+
+    <div class="cake-wrap">
+      <svg viewBox="0 0 320 260" role="img" aria-label="Lagkage med to lys formet som tallene 3 og 5">
+        <ellipse cx="160" cy="236" rx="150" ry="18" fill="#E9E2E3"/>
+        <rect x="40" y="140" width="240" height="90" rx="14" fill="var(--cake)"/>
+        <rect x="40" y="172" width="240" height="10" fill="var(--berry)" opacity=".85"/>
+        <rect x="40" y="200" width="240" height="8" fill="var(--cream)"/>
+        <path d="M40 150 Q40 132 60 132 H260 Q280 132 280 150 V156 Q270 170 258 156 Q246 172 232 156 Q218 170 204 156 Q190 174 176 156 Q162 170 148 156 Q134 172 120 156 Q106 170 92 156 Q78 172 64 156 Q52 168 40 156 Z" fill="var(--cream)"/>
+        <g fill="var(--berry)"><circle cx="70" cy="138" r="7"/><circle cx="108" cy="134" r="7"/><circle cx="212" cy="134" r="7"/><circle cx="250" cy="138" r="7"/></g>
+        <line x1="160" y1="132" x2="160" y2="70" stroke="#9A8A8C" stroke-width="2.5"/>
+        <rect x="160" y="70" width="40" height="28" fill="var(--red)"/>
+        <rect x="160" y="81" width="40" height="6" fill="var(--snow)"/>
+        <rect x="172" y="70" width="6" height="28" fill="var(--snow)"/>
+        <text x="104" y="132" text-anchor="middle" font-family="Lilita One, Arial Rounded MT Bold, sans-serif" font-size="64" fill="var(--red)" stroke="var(--snow)" stroke-width="3" paint-order="stroke">3</text>
+        <text x="226" y="132" text-anchor="middle" font-family="Lilita One, Arial Rounded MT Bold, sans-serif" font-size="64" fill="var(--red)" stroke="var(--snow)" stroke-width="3" paint-order="stroke">5</text>
+        <line x1="104" y1="86" x2="104" y2="76" stroke="#333" stroke-width="2"/>
+        <line x1="226" y1="86" x2="226" y2="76" stroke="#333" stroke-width="2"/>
+        <g class="flame" data-i="0" tabindex="0" role="button" aria-label="Pust lys 3 ud" style="transform-box:fill-box">
+          <path d="M104 46 C114 60 114 72 104 76 C94 72 94 60 104 46 Z" fill="var(--flame)"/>
+          <path d="M104 60 C108 66 108 72 104 74 C100 72 100 66 104 60 Z" fill="#FFF3C4"/>
+        </g>
+        <g class="flame" data-i="1" tabindex="0" role="button" aria-label="Pust lys 5 ud" style="transform-box:fill-box">
+          <path d="M226 46 C236 60 236 72 226 76 C216 72 216 60 226 46 Z" fill="var(--flame)"/>
+          <path d="M226 60 C230 66 230 72 226 74 C222 72 222 66 226 60 Z" fill="#FFF3C4"/>
+        </g>
+        <circle class="smoke" id="s0" cx="104" cy="66" r="8" fill="#B9B0B2" style="transform-box:fill-box"/>
+        <circle class="smoke" id="s1" cx="226" cy="66" r="8" fill="#B9B0B2" style="transform-box:fill-box"/>
+      </svg>
+    </div>
+
+    <p class="hint" id="hint">Klik på flammerne for at puste lysene ud 🎂</p>
+    <p class="hurra" id="hurra" hidden>Hurra! Hurra! Hurra!</p>
+
+    <div class="msg">
+      <p>Kære Faster Sofie,<br>
+      tillykke med den store dag! Vi håber, du får en dejlig fødselsdag med masser af lagkage, flag, gode venner og alt det, der gør dig glad.</p>
+      <p>35 år ser rigtig godt ud på dig. Hav en fantastisk dag og et skønt år!</p>
+      <p class="en">Happy 35th birthday! Wishing you a wonderful day full of cake, flags, good people and everything that makes you happy.</p>
+    </div>
+
+    <div class="facts" aria-label="35 år i tal">
+      <div class="fact"><b>420</b><span>MÅNEDER</span></div>
+      <div class="fact"><b>12.784</b><span>DAGE</span></div>
+      <div class="fact"><b>306.810</b><span>TIMER</span></div>
+    </div>
+
+    <div class="actions">
+      <button type="button" data-go="spil">Spil fødselsdagsspil 🎮</button>
+      <button id="party" class="ghost" type="button">Fejr igen 🇩🇰</button>
+      <button id="song" class="ghost" type="button">Spil sangen ♪</button>
+    </div>
+
+    <p class="sign">Kærlige hilsner,<br>Andreas ❤️</p>
+  </section>
+
+  <!-- ============ SPIL MENU ============ -->
+  <section class="view" data-view="spil" hidden>
+    <div class="eyebrow">Fødselsdagsspil</div>
+    <h2>Vælg et spil</h2>
+    <p class="lead">Seks små spil til Faster Sofies 35 års fødselsdag. Klik på et for at starte.</p>
+    <div class="menu">
+      <button class="tile" type="button" data-go="balloner"><span class="ico">🎈</span><b>Pop 35 balloner</b><span>Pop ét flag-ballon for hvert år på 45 sekunder.</span></button>
+      <button class="tile" type="button" data-go="huskespil"><span class="ico">🃏</span><b>Huskespil</b><span>Find de 8 danske par. Hvor få træk kan du klare det på?</span></button>
+      <button class="tile" type="button" data-go="quiz"><span class="ico">❓</span><b>Danmarks-quiz</b><span>10 spørgsmål om Danmark og fødselsdage.</span></button>
+      <button class="tile" type="button" data-go="lys"><span class="ico">🕯️</span><b>Pust lysene ud</b><span>Lysene tænder hurtigt. Pust 35 ud på 30 sekunder.</span></button>
+      <button class="tile" type="button" data-go="fang"><span class="ico">🥐</span><b>Fang kagerne</b><span>Fang wienerbrød og lagkage på tallerkenen. Undgå rosenkålen!</span></button>
+      <button class="tile" type="button" data-go="ord"><span class="ico">🔤</span><b>Ordjagt</b><span>Bogstaverne er blandet. Find de danske fødselsdagsord.</span></button>
+    </div>
+  </section>
+
+  <!-- ============ FANG ============ -->
+  <section class="view" data-view="fang" hidden>
+    <button class="ghost back" type="button" data-go="spil">← Alle spil</button>
+    <h2>Fang kagerne</h2>
+    <p class="lead">Flyt tallerkenen med musen, fingeren eller piletasterne. 🥐 = 1 point, 🎂 = 3 point. Rosenkål 🥦 koster et liv. Nå 35 point!</p>
+    <div class="bar"><span class="score" id="fScore">0 / 35</span><span id="fLives">❤️❤️❤️</span></div>
+    <canvas class="field" id="field" tabindex="0" aria-label="Spilleområde"></canvas>
+    <p class="win" id="fResult" hidden></p>
+    <button id="fStart" type="button">Start spillet</button>
+  </section>
+
+  <!-- ============ ORD ============ -->
+  <section class="view" data-view="ord" hidden>
+    <button class="ghost back" type="button" data-go="spil">← Alle spil</button>
+    <h2>Ordjagt</h2>
+    <p class="lead" id="wHint">Klik på bogstaverne i den rigtige rækkefølge.</p>
+    <div class="qinfo" id="wInfo"></div>
+    <div class="slots" id="slots"></div>
+    <div class="letters" id="letters"></div>
+    <p class="win" id="wResult" hidden></p>
+    <div class="actions">
+      <button class="ghost" id="wUndo" type="button">⌫ Slet</button>
+      <button class="ghost" id="wSkip" type="button">Spring over</button>
+    </div>
+  </section>
+
+  <!-- ============ BALLONER ============ -->
+  <section class="view" data-view="balloner" hidden>
+    <button class="ghost back" type="button" data-go="spil">← Alle spil</button>
+    <h2>Pop 35 balloner!</h2>
+    <p class="lead">Ét for hvert år. Klik på ballonerne, før de flyver væk. Kan du nå alle 35 på 45 sekunder?</p>
+    <div class="bar"><span class="score" id="bScore">0 / 35</span><span id="bTimer">⏱ 45 s</span></div>
+    <div class="meter" aria-hidden="true"><i id="bMeter"></i></div>
+    <div class="sky" id="sky"><button class="start" id="bStart" type="button">Start spillet</button></div>
+    <p class="win" id="bResult" hidden></p>
+  </section>
+
+  <!-- ============ HUSKESPIL ============ -->
+  <section class="view" data-view="huskespil" hidden>
+    <button class="ghost back" type="button" data-go="spil">← Alle spil</button>
+    <h2>Huskespil</h2>
+    <p class="lead">Vend to kort ad gangen og find alle 8 par med danske ting.</p>
+    <div class="bar"><span class="score" id="mPairs">0 / 8 par</span><span id="mMoves">0 træk</span></div>
+    <div class="mem" id="mem"></div>
+    <p class="win" id="mResult" hidden></p>
+    <button class="ghost" id="mNew" type="button">Bland kortene igen</button>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section class="view" data-view="quiz" hidden>
+    <button class="ghost back" type="button" data-go="spil">← Alle spil</button>
+    <h2>Danmarks-quiz</h2>
+    <div class="quiz" id="quiz"></div>
+  </section>
+
+  <!-- ============ LYS ============ -->
+  <section class="view" data-view="lys" hidden>
+    <button class="ghost back" type="button" data-go="spil">← Alle spil</button>
+    <h2>Pust lysene ud</h2>
+    <p class="lead">Lysene tænder et efter et. Klik på dem, mens de brænder. Kan du puste 35 ud på 30 sekunder?</p>
+    <div class="bar"><span class="score" id="cScore">0 / 35</span><span id="cTimer">⏱ 30 s</span></div>
+    <div class="meter" aria-hidden="true"><i id="cMeter"></i></div>
+    <div class="candles" id="candles"></div>
+    <p class="win" id="cResult" hidden></p>
+    <button id="cStart" type="button">Start spillet</button>
+  </section>
+</main>
+
+<script>
+(()=>{
+  const RED="#C8102E", WHITE="#FFFFFF";
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $=id=>document.getElementById(id);
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+  // Flag garland (flagranke)
+  const g=$("garland"); const NS="http://www.w3.org/2000/svg";
+  const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+  g.appendChild(mk("path",{d:"M0 8 Q320 40 640 8",fill:"none",stroke:"#9A8A8C","stroke-width":"1.5"}));
+  for(let i=0;i<14;i++){
+    const x=14+i*45.5, t=x/640, y=8+(1-(2*t-1)**2)*16;
+    const fg=mk("g",{transform:`translate(${x-14} ${y})`});
+    fg.appendChild(mk("rect",{width:28,height:20,fill:RED}));
+    fg.appendChild(mk("rect",{x:8,width:4,height:20,fill:WHITE}));
+    fg.appendChild(mk("rect",{y:8,width:28,height:4,fill:WHITE}));
+    g.appendChild(fg);
+  }
+
+  // Confetti
+  const cv=$("fx"), cx=cv.getContext("2d"); let parts=[], raf=0;
+  const size=()=>{cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)};
+  size(); addEventListener("resize",size);
+  function burst(n=140){
+    if(reduce) return;
+    for(let i=0;i<n;i++) parts.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*1.5,vy:1.5+Math.random()*2.5,
+      r:Math.random()*6.28,vr:(Math.random()-.5)*.15,flag:Math.random()<.45,c:Math.random()<.6?RED:"#F2D7DB",s:.7+Math.random()*.7});
+    if(!raf) raf=requestAnimationFrame(tick);
+  }
+  function tick(){
+    cx.clearRect(0,0,innerWidth,innerHeight);
+    parts=parts.filter(p=>p.y<innerHeight+30);
+    for(const p of parts){
+      p.x+=p.vx+Math.sin(p.y/40)*.6; p.y+=p.vy; p.r+=p.vr;
+      cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.scale(p.s,p.s);
+      if(p.flag){cx.fillStyle=RED;cx.fillRect(-9,-6,18,12);cx.fillStyle=WHITE;cx.fillRect(-4,-6,3,12);cx.fillRect(-9,-1.5,18,3)}
+      else{cx.fillStyle=p.c;cx.fillRect(-4,-2,8,4)}
+      cx.restore();
+    }
+    raf=parts.length?requestAnimationFrame(tick):0;
+  }
+
+  // Sound
+  let ac;
+  const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac}catch(e){return null}};
+  function playSong(){
+    const a=audio(); if(!a) return;
+    const N={G4:392,A4:440,B4:493.9,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
+    const s=[["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+             ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]];
+    let t=a.currentTime+.05; const beat=.38;
+    for(const [n,d] of s){
+      const o=a.createOscillator(), v=a.createGain();
+      o.type="triangle"; o.frequency.value=N[n];
+      v.gain.setValueAtTime(0,t); v.gain.linearRampToValueAtTime(.22,t+.02); v.gain.exponentialRampToValueAtTime(.001,t+d*beat*.95);
+      o.connect(v).connect(a.destination); o.start(t); o.stop(t+d*beat); t+=d*beat;
+    }
+  }
+  function blip(f=700,to=220,type="sine"){const a=audio();if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime;o.type=type;
+    o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+.12);v.gain.setValueAtTime(.15,t);v.gain.exponentialRampToValueAtTime(.001,t+.14);
+    o.connect(v).connect(a.destination);o.start(t);o.stop(t+.15)}
+
+  // ---------- Pages ----------
+  const VIEWS=["kort","spil","balloner","huskespil","quiz","lys","fang","ord"];
+  const stoppers=[];
+  function show(name){
+    if(!VIEWS.includes(name)) name="kort";
+    stoppers.forEach(f=>f());
+    document.querySelectorAll("[data-view]").forEach(v=>v.hidden=v.dataset.view!==name);
+    const top=name==="kort"?"kort":"spil";
+    document.querySelectorAll(".tab").forEach(t=>{if(t.dataset.go===top)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current")});
+    if(name==="huskespil"&&!memBuilt) newMem();
+    if(name==="quiz") startQuiz();
+    if(name==="lys"&&!candlesBuilt) buildCandles();
+    if(name==="fang") drawField();
+    if(name==="ord") startWords();
+    scrollTo({top:0,behavior:reduce?"auto":"smooth"});
+  }
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const n=b.dataset.go;
+    if(location.hash==="#"+n) show(n); else location.hash=n;});
+  addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
+  // ---------- Kortet: candles on cake ----------
+  const out=new Set();
+  function blow(el){
+    const i=el.dataset.i; if(out.has(i)) return;
+    out.add(i); el.classList.add("out"); $("s"+i).classList.add("on");
+    if(out.size===2){$("hint").hidden=true;$("hurra").hidden=false;burst(220);playSong()}
+  }
+  document.querySelectorAll(".flame").forEach(f=>{
+    f.addEventListener("click",()=>blow(f));
+    f.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();blow(f)}});
+  });
+  $("party").addEventListener("click",()=>{
+    out.clear();
+    document.querySelectorAll(".flame").forEach(f=>f.classList.remove("out"));
+    document.querySelectorAll(".smoke").forEach(s=>s.classList.remove("on"));
+    $("hint").hidden=false; $("hurra").hidden=true; burst(160);
+  });
+  $("song").addEventListener("click",playSong);
+
+  // ---------- Game 1: Balloons ----------
+  {
+    const sky=$("sky"), startBtn=$("bStart"), scoreEl=$("bScore"), timerEl=$("bTimer"), meter=$("bMeter"), result=$("bResult");
+    const GOAL=35, TIME=45; let score=0, left=TIME, playing=false, spawnT=0, clockT=0;
+    const svg=red=>{const b=red?RED:WHITE, s=red?WHITE:RED;
+      return `<svg viewBox="0 0 54 80"><path d="M27 58 Q24 70 30 80" stroke="#9A8A8C" stroke-width="1.5" fill="none"/>
+        <ellipse cx="27" cy="28" rx="24" ry="28" fill="${b}" stroke="${red?"#8E0B20":"#E6C9CE"}" stroke-width="1.5"/>
+        <path d="M23 56 L31 56 L27 61 Z" fill="${b}"/>
+        <rect x="15" y="20" width="22" height="15" fill="${s}"/><rect x="20" y="20" width="3" height="15" fill="${b}"/><rect x="15" y="26" width="22" height="3" fill="${b}"/>
+        <ellipse cx="18" cy="16" rx="5" ry="8" fill="#fff" opacity=".35"/></svg>`};
+    function spawn(){
+      if(!playing) return;
+      const el=document.createElement("button"); el.type="button"; el.className="balloon"; el.setAttribute("aria-label","Pop ballon");
+      el.innerHTML=svg(Math.random()<.65);
+      el.style.left=Math.random()*(sky.clientWidth-54)+"px";
+      sky.appendChild(el);
+      const dur=4200+Math.random()*2600;
+      const anim=el.animate([{transform:"translateY(0) rotate(-4deg)"},{transform:`translateY(-${sky.clientHeight+180}px) rotate(4deg)`}],{duration:reduce?dur*1.6:dur,easing:"linear"});
+      anim.onfinish=()=>el.remove();
+      const hit=e=>{e.preventDefault();pop(el,anim)};
+      el.addEventListener("pointerdown",hit);
+      el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")hit(e)});
+      spawnT=setTimeout(spawn,420+Math.random()*380);
+    }
+    function pop(el,anim){
+      if(!playing) return;
+      const r=el.getBoundingClientRect(), sr=sky.getBoundingClientRect();
+      const p=document.createElement("span"); p.className="pop"; p.textContent="+1";
+      p.style.left=(r.left-sr.left+16)+"px"; p.style.top=(r.top-sr.top+20)+"px"; sky.appendChild(p); setTimeout(()=>p.remove(),700);
+      anim.cancel(); el.remove(); blip(700+score*12); score++; render();
+      if(score>=GOAL) end(true);
+    }
+    const render=()=>{scoreEl.textContent=`${score} / ${GOAL}`;timerEl.textContent=`⏱ ${left} s`;meter.style.width=Math.min(100,score/GOAL*100)+"%"};
+    function start(){
+      score=0;left=TIME;playing=true;result.hidden=true;startBtn.hidden=true;render();
+      sky.querySelectorAll(".balloon").forEach(b=>b.remove());
+      spawn(); clockT=setInterval(()=>{left--;render();if(left<=0)end(false)},1000);
+    }
+    function stop(){playing=false;clearTimeout(spawnT);clearInterval(clockT);sky.querySelectorAll(".balloon").forEach(b=>b.remove())}
+    function end(won){
+      stop(); result.hidden=false;
+      if(won){result.textContent=`Hurra! Alle 35 balloner med ${left} sekunder tilbage. Ét for hvert år! 🎉`;burst(200);playSong()}
+      else result.textContent=`Du nåede ${score} af 35. Prøv igen, Faster Sofie!`;
+      startBtn.textContent="Spil igen";startBtn.hidden=false;
+    }
+    startBtn.addEventListener("click",start);
+    stoppers.push(()=>{if(playing){stop();startBtn.textContent="Start spillet";startBtn.hidden=false;score=0;left=TIME;render()}});
+  }
+
+  // ---------- Game 2: Memory ----------
+  let memBuilt=false, newMem;
+  {
+    const SYM=[["🇩🇰","Dannebrog"],["🎂","Lagkage"],["🎁","Gave"],["🎈","Ballon"],["🥐","Wienerbrød"],["🧜‍♀️","Den lille havfrue"],["🚲","Cykel"],["🏰","Slot"]];
+    const grid=$("mem"); let first=null, lock=false, moves=0, pairs=0;
+    newMem=()=>{
+      memBuilt=true; grid.innerHTML=""; first=null; lock=false; moves=0; pairs=0; $("mResult").hidden=true; render();
+      shuffle([...SYM,...SYM]).forEach(([s,name])=>{
+        const b=document.createElement("button"); b.type="button"; b.className="mc"; b.dataset.s=s;
+        b.setAttribute("aria-label","Skjult kort"); b.innerHTML=`<span>${s}</span>`; b._name=name;
+        b.addEventListener("click",()=>flip(b)); grid.appendChild(b);
+      });
+    };
+    const render=()=>{$("mPairs").textContent=`${pairs} / 8 par`;$("mMoves").textContent=`${moves} træk`};
+    function flip(b){
+      if(lock||b===first||b.classList.contains("done")) return;
+      b.classList.add("open"); b.setAttribute("aria-label",b._name); blip(500,500,"triangle");
+      if(!first){first=b;return}
+      moves++; render();
+      if(first.dataset.s===b.dataset.s){
+        first.classList.add("done"); b.classList.add("done"); first=null; pairs++; render(); blip(880,1320);
+        if(pairs===8){$("mResult").hidden=false;$("mResult").textContent=`Flot! Alle 8 par på ${moves} træk. 🎉`;burst(200);playSong()}
+      } else {
+        lock=true; const a=first; first=null;
+        setTimeout(()=>{a.classList.remove("open");b.classList.remove("open");a.setAttribute("aria-label","Skjult kort");b.setAttribute("aria-label","Skjult kort");lock=false},850);
+      }
+    }
+    $("mNew").addEventListener("click",newMem);
+  }
+
+  // ---------- Game 3: Quiz ----------
+  let startQuiz;
+  {
+    const Q=[
+      ["Hvad hedder det danske flag?","Dannebrog",["Unionsflaget","Korsbanneret","Rødhvidt"]],
+      ["Hvad er Danmarks hovedstad?","København",["Aarhus","Odense","Aalborg"]],
+      ["Hvem skrev eventyret om Den lille havfrue?","H.C. Andersen",["Karen Blixen","Søren Kierkegaard","Brødrene Grimm"]],
+      ["I hvilken by startede LEGO?","Billund",["Vejle","Herning","Esbjerg"]],
+      ["Hvad hedder kagen formet som en lille mand, som danske børn ofte får til fødselsdag?","Kagemand",["Brunsviger","Lagkage","Kringle"]],
+      ["Hvor mange gange råber man normalt hurra efter fødselsdagssangen?","3 gange",["1 gang","5 gange","35 gange"]],
+      ["Hvad betyder ordet faster?","Fars søster",["Mors søster","Fars mor","Mors bror"]],
+      ["Hvad er den største ø i selve Danmark?","Sjælland",["Fyn","Bornholm","Lolland"]],
+      ["Hvad kalder danskerne det, når man har det rart og hyggeligt sammen?","Hygge",["Lykke","Fest","Kos"]],
+      ["Hvor gammel bliver Faster Sofie i dag?","35 år",["25 år","53 år","30 år"]]
+    ];
+    const box=$("quiz"); let order, i, pts;
+    startQuiz=()=>{order=shuffle([...Q]); i=0; pts=0; ask()};
+    function ask(){
+      if(i>=order.length) return finish();
+      const [q,right,wrong]=order[i];
+      box.innerHTML=`<div class="qinfo">SPØRGSMÅL ${i+1} AF ${order.length} · ${pts} RIGTIGE</div><p class="q"></p><div class="opts"></div><p class="win" hidden></p>`;
+      box.querySelector(".q").textContent=q;
+      const opts=box.querySelector(".opts"), fb=box.querySelector(".win");
+      shuffle([right,...wrong]).forEach(o=>{
+        const b=document.createElement("button"); b.type="button"; b.className="opt"; b.textContent=o;
+        b.addEventListener("click",()=>{
+          opts.querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.textContent===right)x.classList.add("right")});
+          if(o===right){pts++;blip(880,1320);fb.textContent="Rigtigt! 🎉"} else {b.classList.add("wrong");blip(300,150,"square");fb.textContent=`Øv! Det rigtige svar er ${right}.`}
+          fb.hidden=false;
+          const next=document.createElement("button"); next.type="button"; next.textContent=i+1<order.length?"Næste spørgsmål →":"Se resultat";
+          next.addEventListener("click",()=>{i++;ask()}); box.appendChild(next); next.focus();
+        });
+        opts.appendChild(b);
+      });
+    }
+    function finish(){
+      const msg=pts===10?"Fuldt hus! Du er en ægte dansker. 🇩🇰":pts>=7?"Rigtig flot klaret!":pts>=4?"Godt gået!":"Det må vi øve lidt mere på!";
+      box.innerHTML=`<div class="qinfo">FÆRDIG</div><p class="win">Du fik ${pts} ud af 10 rigtige.</p><p class="lead">${msg}</p>`;
+      const again=document.createElement("button"); again.type="button"; again.textContent="Prøv igen";
+      again.addEventListener("click",startQuiz); box.appendChild(again);
+      if(pts>=7){burst(180)} if(pts===10) playSong();
+    }
+  }
+
+  // ---------- Game 4: Blow out candles ----------
+  let candlesBuilt=false, buildCandles;
+  {
+    const grid=$("candles"), startBtn=$("cStart"), result=$("cResult");
+    const GOAL=35, TIME=30; let score=0, left=TIME, playing=false, clockT=0, lightT=0;
+    const cols=["#C8102E","#FFFFFF","#F2A7B5","#C8102E","#FFFFFF","#F2A7B5","#C8102E","#FFFFFF","#F2A7B5"];
+    let cells=[];
+    buildCandles=()=>{
+      candlesBuilt=true; grid.innerHTML="";
+      cells=cols.map((c,k)=>{
+        const b=document.createElement("button"); b.type="button"; b.className="cd"; b.setAttribute("aria-label","Lys");
+        b.innerHTML=`<svg viewBox="0 0 60 80"><ellipse cx="30" cy="72" rx="20" ry="5" fill="#E9E2E3"/>
+          <rect x="22" y="32" width="16" height="40" rx="3" fill="${c}" stroke="#C9B3B7" stroke-width="1"/>
+          <path d="M22 40 L38 46 M22 52 L38 58" stroke="${c==="#FFFFFF"?"#C8102E":"#FFFFFF"}" stroke-width="3" opacity=".8"/>
+          <line x1="30" y1="32" x2="30" y2="26" stroke="#333" stroke-width="1.5"/>
+          <g class="fl"><path d="M30 8 C38 18 38 26 30 28 C22 26 22 18 30 8 Z" fill="#FFB627"/><path d="M30 17 C33 21 33 26 30 27 C27 26 27 21 30 17 Z" fill="#FFF3C4"/></g></svg>`;
+        b.addEventListener("pointerdown",e=>{e.preventDefault();hit(b)});
+        b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();hit(b)}});
+        grid.appendChild(b); return b;
+      });
+    };
+    function light(){
+      if(!playing) return;
+      const off=cells.filter(c=>!c.classList.contains("lit"));
+      if(off.length){
+        const c=off[Math.floor(Math.random()*off.length)];
+        c.classList.add("lit"); c.setAttribute("aria-label","Brændende lys");
+        const life=Math.max(650,1500-score*20);
+        c._t=setTimeout(()=>{c.classList.remove("lit");c.setAttribute("aria-label","Lys")},life);
+      }
+      lightT=setTimeout(light,Math.max(260,650-score*10));
+    }
+    function hit(c){
+      if(!playing||!c.classList.contains("lit")) return;
+      clearTimeout(c._t); c.classList.remove("lit"); c.setAttribute("aria-label","Lys");
+      score++; blip(1000,300,"triangle"); render();
+      if(score>=GOAL) end(true);
+    }
+    const render=()=>{$("cScore").textContent=`${score} / ${GOAL}`;$("cTimer").textContent=`⏱ ${left} s`;$("cMeter").style.width=Math.min(100,score/GOAL*100)+"%"};
+    function start(){
+      if(!candlesBuilt) buildCandles();
+      score=0;left=TIME;playing=true;result.hidden=true;startBtn.hidden=true;render();
+      light(); clockT=setInterval(()=>{left--;render();if(left<=0)end(false)},1000);
+    }
+    function stop(){playing=false;clearTimeout(lightT);clearInterval(clockT);cells.forEach(c=>{clearTimeout(c._t);c.classList.remove("lit")})}
+    function end(won){
+      stop(); result.hidden=false;
+      if(won){result.textContent=`Hurra! 35 lys pustet ud med ${left} sekunder tilbage! 🎂`;burst(200);playSong()}
+      else result.textContent=`Du pustede ${score} lys ud. Prøv igen og nå 35!`;
+      startBtn.textContent="Spil igen";startBtn.hidden=false;
+    }
+    startBtn.addEventListener("click",start);
+    stoppers.push(()=>{if(playing){stop();startBtn.textContent="Start spillet";startBtn.hidden=false;score=0;left=TIME;render()}});
+  }
+
+  // ---------- Game 5: Catch the cakes ----------
+  let drawField;
+  {
+    const cvs=$("field"), c=cvs.getContext("2d"), startBtn=$("fStart"), result=$("fResult");
+    const GOAL=35; let W=0,H=0, plateX=0, items=[], score=0, lives=3, playing=false, loop=0, last=0, spawnIn=0, keys={};
+    const fit=()=>{const r=cvs.getBoundingClientRect();W=r.width;H=r.height;cvs.width=W*devicePixelRatio;cvs.height=H*devicePixelRatio;c.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);if(!plateX)plateX=W/2};
+    const render=()=>{$("fScore").textContent=`${Math.min(score,GOAL)} / ${GOAL}`;$("fLives").textContent="❤️".repeat(lives)+"🤍".repeat(3-lives)};
+    drawField=()=>{fit();draw()};
+    function draw(){
+      c.clearRect(0,0,W,H);
+      c.font="34px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; c.textAlign="center"; c.textBaseline="middle";
+      for(const it of items) c.fillText(it.e,it.x,it.y);
+      // plate
+      c.fillStyle="#FFFFFF"; c.strokeStyle="#C9B3B7"; c.lineWidth=2;
+      c.beginPath(); c.ellipse(plateX,H-24,46,11,0,0,Math.PI*2); c.fill(); c.stroke();
+      c.strokeStyle=RED; c.lineWidth=3; c.beginPath(); c.ellipse(plateX,H-24,36,7,0,0,Math.PI*2); c.stroke();
+      if(!playing&&!items.length){c.fillStyle="#7A5A60";c.font="800 16px Nunito, sans-serif";c.fillText("Tryk på Start spillet",W/2,H/2)}
+    }
+    function frame(t){
+      const dt=Math.min(40,t-last); last=t;
+      if(keys.ArrowLeft) plateX-=dt*.55; if(keys.ArrowRight) plateX+=dt*.55;
+      plateX=Math.max(46,Math.min(W-46,plateX));
+      spawnIn-=dt;
+      if(spawnIn<=0){
+        const r=Math.random(), e=r<.22?"🥦":r<.38?"🎂":"🥐";
+        items.push({e,x:20+Math.random()*(W-40),y:-20,v:(.12+Math.random()*.08+score*.003)});
+        spawnIn=Math.max(380,900-score*12);
+      }
+      for(const it of items) it.y+=it.v*dt;
+      items=items.filter(it=>{
+        if(it.y>H-40&&it.y<H-8&&Math.abs(it.x-plateX)<50){
+          if(it.e==="🥦"){lives--;blip(300,120,"square")} else {score+=it.e==="🎂"?3:1;blip(900,1300)}
+          render(); return false;
+        }
+        return it.y<H+30;
+      });
+      draw();
+      if(score>=GOAL) return end(true);
+      if(lives<=0) return end(false);
+      loop=requestAnimationFrame(frame);
+    }
+    function start(){
+      fit(); items=[]; score=0; lives=3; playing=true; spawnIn=0; result.hidden=true; startBtn.hidden=true; render();
+      cvs.focus({preventScroll:true}); last=performance.now(); loop=requestAnimationFrame(frame);
+    }
+    function stop(){playing=false;cancelAnimationFrame(loop);items=[];draw()}
+    function end(won){
+      stop(); result.hidden=false;
+      if(won){result.textContent=`Mums! ${score} point. Du fangede nok kage til hele festen! 🎂`;burst(200);playSong()}
+      else result.textContent=`For meget rosenkål! Du fik ${score} point. Prøv igen!`;
+      startBtn.textContent="Spil igen"; startBtn.hidden=false;
+    }
+    const move=e=>{const r=cvs.getBoundingClientRect();plateX=e.clientX-r.left;if(!playing)draw()};
+    cvs.addEventListener("pointermove",move); cvs.addEventListener("pointerdown",move);
+    cvs.addEventListener("keydown",e=>{if(e.key.startsWith("Arrow")){e.preventDefault();keys[e.key]=true}});
+    cvs.addEventListener("keyup",e=>{keys[e.key]=false});
+    addEventListener("resize",()=>{if(!$("field").closest("[hidden]"))drawField()});
+    startBtn.addEventListener("click",start);
+    stoppers.push(()=>{if(playing){stop();startBtn.textContent="Start spillet";startBtn.hidden=false;score=0;lives=3;render()}});
+  }
+
+  // ---------- Game 6: Word hunt ----------
+  let startWords;
+  {
+    const WORDS=[["FLAG","Hænger i haven på fødselsdage"],["GAVE","Pakkes op med glæde"],["HURRA","Råbes tre gange"],["BALLON","Fyldt med luft"],
+                 ["LAGKAGE","Kage med lag og flødeskum"],["KAGEMAND","Kage formet som en lille mand"],["TILLYKKE","Det siger man i dag"],["FØDSELSDAG","Det har Faster Sofie i dag"]];
+    let i=0, pts=0, picked=[], word="", tiles=[];
+    const slots=$("slots"), letters=$("letters");
+    startWords=()=>{i=0;pts=0;$("wResult").hidden=true;$("wUndo").hidden=false;$("wSkip").hidden=false;next()};
+    function next(){
+      $("wResult").hidden=true;
+      if(i>=WORDS.length) return finish();
+      word=WORDS[i][0]; picked=[];
+      $("wHint").textContent="Hint: "+WORDS[i][1];
+      $("wInfo").textContent=`ORD ${i+1} AF ${WORDS.length} · ${pts} RIGTIGE`;
+      let mix; do{mix=shuffle([...word])}while(mix.join("")===word);
+      letters.innerHTML=""; slots.className="slots";
+      tiles=mix.map(ch=>{const b=document.createElement("button");b.type="button";b.className="lt";b.textContent=ch;
+        b.addEventListener("click",()=>pick(b));letters.appendChild(b);return b});
+      paint();
+    }
+    function paint(){
+      slots.innerHTML="";
+      for(let k=0;k<word.length;k++){const s=document.createElement("div");s.className="slot"+(picked[k]?" full":"");s.textContent=picked[k]?picked[k].textContent:"";slots.appendChild(s)}
+    }
+    function pick(b){
+      if(picked.length>=word.length) return;
+      picked.push(b); b.disabled=true; blip(600,600,"triangle"); paint();
+      if(picked.length===word.length){
+        const guess=picked.map(p=>p.textContent).join("");
+        if(guess===word){pts++;slots.classList.add("ok");blip(880,1320);burst(60);$("wResult").hidden=false;$("wResult").textContent="Rigtigt! "+word;i++;setTimeout(next,1100)}
+        else {slots.classList.remove("bad");void slots.offsetWidth;slots.classList.add("bad");blip(300,150,"square");
+          setTimeout(()=>{picked.forEach(p=>p.disabled=false);picked=[];paint()},600)}
+      }
+    }
+    $("wUndo").addEventListener("click",()=>{const p=picked.pop();if(p){p.disabled=false;paint()}});
+    $("wSkip").addEventListener("click",()=>{$("wResult").hidden=false;$("wResult").textContent="Ordet var: "+word;i++;setTimeout(next,1100)});
+    function finish(){
+      slots.innerHTML=""; letters.innerHTML=""; $("wHint").textContent="Færdig!"; $("wInfo").textContent="";
+      $("wUndo").hidden=true; $("wSkip").hidden=true;
+      $("wResult").hidden=false; $("wResult").textContent=`Du fandt ${pts} af ${WORDS.length} ord.`+(pts===WORDS.length?" Perfekt! 🎉":"");
+      const again=document.createElement("button"); again.type="button"; again.textContent="Spil igen"; again.addEventListener("click",startWords); letters.appendChild(again);
+      if(pts>=6) burst(180); if(pts===WORDS.length) playSong();
+    }
+  }
+
+  show(location.hash.slice(1));
+  setTimeout(()=>burst(90),400);
+})();
+</script>
+</body>
+</html>
